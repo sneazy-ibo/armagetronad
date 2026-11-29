@@ -639,6 +639,12 @@ AC_CACHE_SAVE
 
 dnl build conan and load config
 if test x$conan = xtrue; then
+    dnl move existing flags to the back. Reason: On macOS, they include homebrew, hardcoded, and we want Conan stuff to be considered first
+    CFLAGS_POST="$CPPFLAGS $CFLAGS_POST"
+    LIBS_POST="$LDFLAGS $LIBS_POST"
+    LDFLAGS=""
+    CPPFLAGS=""
+
     AC_MSG_CHECKING(Conan)
     pushd $(dirname $0)/conan
     if ! test -r ${conan_dir}/conanautotoolstoolchain.sh; then
@@ -932,6 +938,10 @@ test -z "`$CXX --version | grep '(GCC)'`" || CXXFLAGS="`echo $CXXFLAGS | sed -e 
 
 dnl add current directories to include search path
 CPPFLAGS="-iquote . -iquote .. $CPPFLAGS"
+
+dnl re-assemble flags
+CFLAGS="$CFLAGS $CFLAGS_POST"
+LIBS="$LIBS $LIBS_POST"
 
 # define
 AC_DEFINE_UNQUOTED(TOP_SOURCE_DIR,"${srcdir}", [Define the top source directory])
